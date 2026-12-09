@@ -41,9 +41,22 @@ jobs:
           fi
           bun scripts/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      # Runs validate and the build first, through `prepublishOnly`.
-      - run: npm publish --access public
+      # Runs validate and the build first, through `prepublishOnly`. A version
+      # npm already has is left alone, so the run can be started again after
+      # a failure further down.
+      - name: Publish to npm
+        run: |
+          if [ "$(npm view "effect-table@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
+            echo "effect-table@$VERSION is already on npm"
+          else
+            npm publish --access public
+          fi
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            echo "The release $GITHUB_REF_NAME already exists"
+          else
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+          fi
