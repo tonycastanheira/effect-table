@@ -3,6 +3,10 @@
 What changed in each release. The release workflow copies a version's section
 into its GitHub release, so write the section before tagging.
 
+## Unreleased
+
+- **Arrow keys in a `VirtualGrid` table.** `GridNavigation`'s `grid` and `cell` parts take a `<div>`, and a key can move to a cell that isn't drawn yet: scroll the table to `active`, and focus arrives once the cell exists.
+
 ## 0.2.0
 
 - **Page Up and Page Down** in `GridNavigation` move ten rows, or as many as the new `pageSize` prop says.

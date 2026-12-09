@@ -44,7 +44,34 @@ VirtualGrid(h, {
 
 `VirtualGrid` draws `<div>`s with table roles, not table elements. `row` and `columnHeader` accept a `<div>` for this: give each header cell `role="columnheader"`. In the view, `cells.rows` and `cells.columns` hold the indexes to draw, into the table's `visible` and `columns`.
 
-Two limits to know. Arrow keys don't move between cells here, because `GridNavigation` needs every cell to exist. And Tab reaches only the columns that are drawn.
+### Arrow keys
+
+`GridNavigation` works here too. Its `grid` and `cell` parts take a `<div>`; give each body cell `role="gridcell"`. Click a cell in the example, then try the arrow keys, Page Down, End and Ctrl+Home.
+
+A key can move to a cell that isn't drawn yet. `GridNavigation`'s `active` is that cell right away, so pass it to `VirtualGrid` as the place to scroll to. Focus arrives once the cell is drawn.
+
+```ts
+const index = (index: number) => ({ _tag: "Index" as const, index })
+const grid = table.virtualGrid({ rowHeight: 40 }).props
+
+GridNavigation(h, {
+  props: { rows: table.visible.length + 1, columns: table.columns.length },
+  view: (keys) =>
+    VirtualGrid(h, {
+      key: "cells",
+      props: {
+        // Row 0 is the header row, which is always drawn.
+        rows: keys.active.row === 0
+          ? grid.rows
+          : { ...grid.rows, scrollTo: { target: index(keys.active.row - 1), align: "nearest" } },
+        columns: { ...grid.columns, scrollTo: { target: index(keys.active.column), align: "nearest" } }
+      },
+      view
+    })
+})
+```
+
+One limit to know: Tab reaches only the columns that are drawn.
 
 ## Keep the row model
 

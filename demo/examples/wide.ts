@@ -6,7 +6,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { VirtualGrid } from "effect/ui/kit"
 import { TableSortButton } from "#ui/table"
-import { DataTable } from "../../src/effect-ui/index.ts"
+import { DataTable, GridNavigation } from "../../src/effect-ui/index.ts"
 import { Column, Table, TableState } from "../../src/index.ts"
 import { customerNames } from "../data.ts"
 
@@ -47,6 +47,8 @@ const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD
 const count = new Intl.NumberFormat("en-US")
 const ariaSort = { asc: "ascending", desc: "descending" } as const
 
+const toIndex = (index: number) => ({ _tag: "Index" as const, index })
+
 const cellClass = "flex items-center truncate border-b px-3"
 
 const Message = UiSchema.TaggedEnum({ ChangedTable: { state: TableState.TableState } })
@@ -70,19 +72,34 @@ export const Example = Html.component({
       view: (table) => {
         const grid = table.virtualGrid({ rowHeight }).props
         return h.div.children(
+          // Arrow keys move between the cells. The header row is row 0.
+          GridNavigation(h, {
+            key: "keys",
+            props: { rows: table.visible.length + 1, columns: table.columns.length },
+            view: (keys) =>
           VirtualGrid(h, {
             key: "cells",
             props: {
-              // What is drawn before the size of the scroll area is known, and on a server.
-              rows: { ...grid.rows, initialCount: 14 },
-              columns: { ...grid.columns, initialCount: 8 }
+              // `initialCount` is what is drawn before the size of the scroll area is
+              // known, and on a server. `scrollTo` brings in the cell the keys moved
+              // to, which may not be drawn yet: Page Down, End, Ctrl+Home.
+              rows: {
+                ...grid.rows,
+                initialCount: 14,
+                ...(keys.active.row === 0 ? {} : { scrollTo: { target: toIndex(keys.active.row - 1), align: "nearest" as const } })
+              },
+              columns: {
+                ...grid.columns,
+                initialCount: 8,
+                scrollTo: { target: toIndex(keys.active.column), align: "nearest" as const }
+              }
             },
             view: (cells) =>
               cells.viewport(
                 h.div.class("h-[480px] overflow-auto rounded-md border text-sm")
                   .attrs({ role: "region", "aria-label": "Payments by month, scrollable" })
               ).children(
-                cells.grid(h.div.attr("aria-label", "Payments by month. Column headers with buttons sort the table.")).children(
+                cells.grid(keys.grid(h.div).attr("aria-label", "Payments by month. Column headers with buttons sort the table.")).children(
                   // The header row stays at the top while the rows scroll under it.
                   h.div.attr("role", "rowgroup").class("sticky top-0 z-10 bg-card").children(
                     h.div.attrs({ role: "row", "aria-rowindex": "1" }).class("flex").style({ height: `${rowHeight}px` }).children(
@@ -90,14 +107,14 @@ export const Example = Html.component({
                         const column = table.columns[index]
                         if (column === undefined) return undefined
                         const direction = table.sortOf(column.id)
-                        return cells.cell({
+                        return keys.cell({ row: 0, column: index, element: cells.cell({
                           element: table.columnHeader({
                             element: h.div.attr("role", "columnheader").key(column.id)
                               .class(cellClass + " text-xs" + (column.kind === "number" ? " justify-end" : "")),
                             column: column.id
                           }),
                           index
-                        }).children(
+                        }) }).children(
                           table.sortButton({
                             element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
                             column: column.id
@@ -115,18 +132,18 @@ export const Example = Html.component({
                             const column = table.columns[index]
                             if (column === undefined) return undefined
                             const value = column.value(row)
-                            return cells.cell({
-                              element: h.div.key(column.id)
-                                .class(cellClass + (column.kind === "number" ? " justify-end tabular-nums" : "")),
+                            return keys.cell({ row: rowIndex + 1, column: index, element: cells.cell({
+                              element: h.div.key(column.id).attr("role", "gridcell")
+                                .class(cellClass + " outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" + (column.kind === "number" ? " justify-end tabular-nums" : "")),
                               index
-                            }).children(typeof value === "number" ? money.format(value) : String(value))
+                            }) }).children(typeof value === "number" ? money.format(value) : String(value))
                           })
                         )
                     })
                   )
                 )
               )
-          }),
+          }) }),
           // A live region: a screen reader hears the count after each change.
           h.p.attr("role", "status").class("mt-3 text-[13px] text-muted-foreground").children(
             `${count.format(table.visible.length)} customers, ${count.format(table.columns.length)} columns`

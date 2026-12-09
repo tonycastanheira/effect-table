@@ -54,7 +54,7 @@ describe("the examples pass an accessibility checker", () => {
     const { html } = await Effect.runPromise(
       HtmlServer.renderToHtml(Example as typeof Native, {}).pipe(Effect.provide(layers)) as Effect.Effect<{ readonly html: string }>
     )
-    expect(html).toMatch(/<table|role="table"/)
+    expect(html).toMatch(/<table|role="grid"/)
     expect(await violations(html)).toEqual([])
   })
 })

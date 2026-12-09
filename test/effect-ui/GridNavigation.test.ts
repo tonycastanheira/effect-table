@@ -1,7 +1,7 @@
-import { Effect, Schema } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
+import { HtmlLocator, HtmlPlay, TestAnimationFrames } from "effect/ui/html/testing"
 import { DirectionProvider } from "effect/ui/kit"
 import { TestHost } from "effect/ui/testing"
 import { describe, test } from "vitest"
@@ -309,5 +309,110 @@ describe("GridNavigation's pages and controls", () => {
         yield* p.expect(status).toHaveText("2:0")
         yield* p.expect(cell("2:0")).toBeFocused()
       })
+    ))
+})
+
+describe("GridNavigation in a table that draws only some cells", () => {
+  // Fifty rows of `<div>`s, of which only those near the active cell exist,
+  // as in a table on the kit's VirtualGrid.
+  const Windowed = Html.component({ name: "Windowed", model: Schema.Null, message: Schema.Never }).make({
+    init: () => null,
+    update: ($) => $.model,
+    view: (h) =>
+      GridNavigation(h, {
+        props: { rows: 50, columns: 2 },
+        view: (navigation) =>
+          navigation.grid(h.div).children(
+            Array.from({ length: 50 }, (_, row) => row)
+              .filter((row) => Math.abs(row - navigation.active.row) <= 2)
+              .map((row) =>
+                h.div.key(String(row)).attr("role", "row").children(
+                  [0, 1].map((column) =>
+                    navigation.cell({ element: h.div.key(String(column)).attr("role", "gridcell"), row, column })
+                      .attr("aria-label", `${row}:${column}`)
+                      .children("text")
+                  )
+                )
+              )
+          )
+      })
+  })
+  const play = (steps: (p: Effect.Success<typeof mount>) => Effect.Effect<void, unknown>) =>
+    Effect.runPromise(mount.pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>)
+  const mount = HtmlPlay.make(Windowed, {})
+
+  test("a div grid has the grid role and one tab stop", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.expect(HtmlLocator.role("grid")).toHaveCount(1)
+        yield* p.expect(cell("0:0")).toHaveAttribute("tabindex", "0")
+        yield* p.expect(cell("1:0")).toHaveAttribute("tabindex", "-1")
+      })
+    ))
+
+  test("a key can move to a cell that wasn't drawn when it was pressed", () =>
+    play((p) =>
+      Effect.gen(function*() {
+        yield* p.focus(cell("0:0"))
+        yield* p.press("PageDown")
+        yield* p.expect(cell("10:0")).toBeFocused()
+        yield* p.press("End", { ctrl: true })
+        yield* p.expect(cell("49:1")).toBeFocused()
+        yield* p.press("ArrowUp")
+        yield* p.expect(cell("48:1")).toBeFocused()
+      })
+    ))
+})
+
+describe("GridNavigation waiting for a cell", () => {
+  const Message = UiSchema.TaggedEnum({ Showed: { row: Schema.Number } })
+  // The rows near `shown` exist, and `shown` only moves when the button is
+  // clicked: a table that draws the cell some time after the key.
+  const Late = Html.component({ name: "Late", model: Schema.Number, message: Message }).make({
+    init: () => 0,
+    update: { Showed: (_, { row }) => row },
+    view: (h, shown) =>
+      h.div(
+        // Not a button, so pressing it leaves the focus where it is.
+        h.p.attr("aria-label", "Show row 10").on("click", Message.Showed({ row: 10 })).children("Show row 10"),
+        GridNavigation(h, {
+          props: { rows: 50, columns: 1 },
+          view: (navigation) =>
+            navigation.grid(h.div).children(
+              Array.from({ length: 50 }, (_, row) => row)
+                .filter((row) => Math.abs(row - shown) <= 1)
+                .map((row) =>
+                  h.div.key(String(row)).attr("role", "row").children(
+                    navigation.cell({ element: h.div.attr("role", "gridcell"), row, column: 0 })
+                      .attr("aria-label", `${row}:0`)
+                      .children("text")
+                  )
+                )
+            )
+        })
+      )
+  })
+  const mount = HtmlPlay.make(Late, {})
+
+  test("focus reaches a cell that is drawn after the key was pressed", () =>
+    Effect.runPromise(
+      mount.pipe(
+        Effect.flatMap((p) =>
+          Effect.gen(function*() {
+            yield* p.focus(cell("0:0"))
+            yield* p.press("PageDown")
+            // Not drawn yet: the grid waits for a paint, which is two frames.
+            yield* p.click(HtmlLocator.label("Show row 10"))
+            yield* p.expect(cell("10:0")).toBeFocused(false)
+            yield* TestAnimationFrames.fire(16)
+            yield* TestAnimationFrames.fire(16)
+            yield* TestHost.settle
+            yield* p.expect(cell("10:0")).toBeFocused()
+          })
+        ),
+        Effect.scoped,
+        // Frames never fire in a test unless it fires them.
+        Effect.provide(Layer.merge(TestHost.layer(), TestAnimationFrames.layer))
+      ) as Effect.Effect<void>
     ))
 })

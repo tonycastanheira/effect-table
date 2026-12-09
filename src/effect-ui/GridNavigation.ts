@@ -49,6 +49,14 @@
  * cell still works that control. Pass `onEmit` to act on it:
  * `onEmit: { Activated: ({ row, column }) => ... }`.
  *
+ * **Tables that draw only some cells**
+ *
+ * `grid` and `cell` also take a `<div>`, for a table on the kit's
+ * `VirtualGrid`. Give each body cell `role="gridcell"`. A key can move to a
+ * cell that isn't drawn: `active` in the view is that cell at once, so pass
+ * it to the table as the place to scroll to. Focus waits a few frames for
+ * the cell to be drawn.
+ *
  * This is a UI helper of its own: it needs no `DataTable`, and takes only
  * how many rows and columns are drawn.
  */
@@ -82,6 +90,10 @@ export const GridNavigationEvents = UiSchema.TaggedEnum({
 const Message = UiSchema.TaggedEnum({
   FocusedCell: { row: Schema.Number, column: Schema.Number },
   BlurredCell: {},
+  // What became of moving focus to a cell: it got there, or the cell isn't drawn yet.
+  Reached: {},
+  Missed: { row: Schema.Number, column: Schema.Number, tries: Schema.Number },
+  Waited: { row: Schema.Number, column: Schema.Number, tries: Schema.Number },
   PressedActivate: { row: Schema.Number, column: Schema.Number },
   PressedEscape: { row: Schema.Number, column: Schema.Number },
   PressedKey: { row: Schema.Number, column: Schema.Number, key: Schema.String, ctrl: Schema.Boolean }
@@ -102,6 +114,17 @@ const controlTags = ["button", "input", "select", "textarea", "a", "div", "span"
 // Inside the grid, whatever the last active cell was before rows or columns went away.
 const clamp = (at: number, count: number): number => Math.max(0, Math.min(at, count - 1))
 
+// How many times focus waits for a paint and tries again, for a cell that a
+// table drawing only some of its cells hasn't drawn yet.
+const focusTries = 8
+
+// Moves focus to a cell, and says whether it was there to take it.
+const focusCell = (at: { readonly row: number; readonly column: number }, tries: number) =>
+  Command.map(
+    HtmlCommand.Focus.make({ ref: refOf(at.row, at.column) }),
+    ({ found }) => found || tries === 0 ? Message.Reached() : Message.Missed({ ...at, tries })
+  )
+
 const movesFocus = (key: string): boolean =>
   key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight" || key === "Home" ||
   key === "End" || key === "PageUp" || key === "PageDown"
@@ -121,6 +144,14 @@ export const GridNavigation = Html.component({
     FocusedCell: ($, { column, row }) =>
       $.model.row === row && $.model.column === column && $.model.self ? $.model : { row, column, self: true },
     BlurredCell: ($) => $.model.self ? { ...$.model, self: false } : $.model,
+    Reached: ($) => $.model,
+    // The cell isn't drawn. Unless another cell became active since, look again after a paint.
+    Missed: ($, { column, row, tries }) =>
+      $.model.row === row && $.model.column === column
+        ? $.set($.model).run(HtmlCommand.waitForPaint(() => Message.Waited({ row, column, tries: tries - 1 })))
+        : $.model,
+    Waited: ($, { column, row, tries }) =>
+      $.model.row === row && $.model.column === column ? $.set($.model).run(focusCell({ row, column }, tries)) : $.model,
     // Tell the consumer, who may open an editor, and move to the cell's
     // control. A cell without one has nothing under that ref, so nothing moves.
     PressedActivate: ($, at) =>
@@ -150,12 +181,12 @@ export const GridNavigation = Html.component({
         }
       return target.row < 0 || target.column < 0 || (target.row === row && target.column === column)
         ? $.model
-        : $.set({ ...target, self: $.model.self }).run(HtmlCommand.Focus.make({ ref: refOf(target.row, target.column) }).pipe(Command.asNoop))
+        : $.set({ ...target, self: $.model.self }).run(focusCell(target, focusTries))
     }
   },
   parts: (p, model) => {
     const active = { row: clamp(model.row, p.props.rows), column: clamp(model.column, p.props.columns) }
-    const cell = p.part(["td", "th"], (b, at: { readonly row: number; readonly column: number }) =>
+    const cell = p.part(["td", "th", "div"], (b, at: { readonly row: number; readonly column: number }) =>
       b
         .attr("tabindex", at.row === active.row && at.column === active.column ? "0" : "-1")
         .ref(refOf(at.row, at.column) as never)
@@ -177,7 +208,7 @@ export const GridNavigation = Html.component({
     return {
       /** The cell that is the tab stop. */
       active,
-      grid: p.part("table", (b) => b.attr("role", p.props.tree === true ? "treegrid" : "grid")),
+      grid: p.part(["table", "div"], (b) => b.attr("role", p.props.tree === true ? "treegrid" : "grid")),
       cell: <B extends Parameters<typeof cell>[0]>(part: { readonly element: B; readonly row: number; readonly column: number }) =>
         cell(part.element, { row: part.row, column: part.column }),
       /** The control in a cell that Enter or F2 on the cell moves to. */
