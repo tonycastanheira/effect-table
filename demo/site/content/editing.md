@@ -16,13 +16,15 @@ DataTable({
   columns,
   state: model.table,
   rowId: (row) => row.id,
-  onChange: (state) => Message.ChangedTable({ state }),
+  onChange: (state): typeof Message.Type => Message.ChangedTable({ state }),
   onEdit: (edit) => Message.EditedCell(edit),
   view
 })
 ```
 
 An edit has the `rowId`, the `column`, the new `value`, and the `state` with the editor closed. Store both in one update.
+
+`onChange` says its return type here because the table sends two kinds of message. Without it, TypeScript takes the first kind as the only one and rejects `onEdit`.
 
 ## Text and numbers
 
@@ -46,10 +48,13 @@ GridNavigation(h, {
   props: { rows: table.visible.length + 1, columns: table.columns.length },
   onEmit: {
     // Row 0 is the header row.
-    Activated: ({ row, column }) =>
-      row === 0
+    Activated: ({ row, column }) => {
+      const line = table.visible[row - 1]
+      const field = table.columns[column]
+      return line === undefined || field === undefined
         ? undefined
-        : table.startEdit({ row: table.visible[row - 1], column: table.columns[column].id })
+        : table.startEdit({ row: line, column: field.id })
+    }
   },
   view
 })
@@ -64,7 +69,7 @@ These three hand over a whole value, so they keep a change at once, with no Ente
 ```ts
 Select(h, { ...table.editSelect(cell), view })
 
-Switch(h, table.editToggle(cell))
+Switch(h, { ...table.editToggle(cell), view })
 
 DateField(h, { ...table.editDate(cell), view })
 ```

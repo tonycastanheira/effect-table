@@ -44,7 +44,7 @@ Because the state is a Schema, it can be decoded. State read from a URL, from st
 ```ts
 const decode = Schema.decodeUnknownExit(TableState.TableState)
 
-const exit = decode(JSON.parse(stored))
+const exit = decode(JSON.parse(saved))
 ```
 
 ## Changing it

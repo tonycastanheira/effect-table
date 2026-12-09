@@ -29,7 +29,7 @@ Each kind of column has a filter, and each filter is a binding for a kit control
 ```ts
 Input(h, table.textFilter("customer"))
 
-Switch(h, table.booleanFilter({ column: "urgent" }))
+Switch(h, { ...table.booleanFilter({ column: "urgent" }), view })
 ```
 
 | Kind of column | Binding | Kit control |

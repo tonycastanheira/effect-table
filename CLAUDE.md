@@ -41,7 +41,8 @@ adapters for UI frameworks. `ROADMAP.md` lists what is done and planned.
 ## Commands
 
 ```bash
-bun run validate   # typecheck, then tests
+bun run validate   # typecheck, the docs' samples, then tests
+bun run samples    # compile the code samples in the docs and the README
 bun run test:watch
 bun run demo
 bun run site:build   # the static site, into dist-site/
@@ -72,3 +73,13 @@ All free for open source, each with a badge in the README:
 server and runs axe-core over the HTML in jsdom. A new example goes in its
 `examples` list. It reads the first render only and has no layout, so contrast,
 target size and anything that opens later are still checked by hand in a browser.
+
+## The docs' code samples
+
+`bun run samples` (part of `validate`) compiles every `ts` block in
+`demo/site/content/*.md` and the README. `scripts/samples.mjs` writes each one
+to `.samples/`, importing the names it assumes (`table`, `h`, `Invoice`, …)
+from `test/samples/context.ts`. So a sample must be a whole statement or
+expression, not a piece of an object, and a name it uses must be in the
+context or declared by the sample. A page whose samples build on each other is
+listed in `together` in the script and compiles as one file.

@@ -18,7 +18,8 @@ Both are Schemas, so they fit an `HttpApi` endpoint or an Effect UI `Query` as t
 class GetInvoices extends Query.Service<GetInvoices>()("GetInvoices", {
   args: TableQuery.TableQuery.fields,
   success: TableQuery.Page(Invoice),
-  error: Schema.Never
+  error: Schema.Never,
+  staleTime: "1 minute"
 }) {}
 ```
 
@@ -27,7 +28,7 @@ class GetInvoices extends Query.Service<GetInvoices>()("GetInvoices", {
 `TableQuery.run` answers a query from an array, with the same sorting and filtering the browser would do. A real server would turn the query into its database's own.
 
 ```ts
-TableQuery.run({ rows: stored, columns, query })
+TableQuery.run({ rows: invoices, columns, query })
 ```
 
 ## In the component
@@ -35,13 +36,18 @@ TableQuery.run({ rows: stored, columns, query })
 `TableQuery.fromState` takes the query out of the table's state. Selecting a row changes the state but not the query, so it fetches nothing.
 
 ```ts
-queries: {
-  invoices: {
-    query: GetInvoices,
-    args: ({ model }) => TableQuery.fromState(model.table),
-    debounce: "250 millis"
+Html.component({
+  name: "Invoices",
+  model: Schema.Struct({ table: TableState.TableState }),
+  message: Message,
+  queries: {
+    invoices: {
+      query: GetInvoices,
+      args: ({ model }) => TableQuery.fromState(model.table),
+      debounce: "250 millis"
+    }
   }
-}
+})
 ```
 
 Then tell `DataTable` the rows are already sorted, filtered and paged:

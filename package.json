@@ -38,10 +38,11 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "samples": "bun scripts/samples.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "validate": "bun run typecheck && bun run test",
+    "validate": "bun run typecheck && bun run samples && bun run test",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepublishOnly": "bun run validate && bun run build",
     "demo": "vite demo --port 5199 --strictPort",
