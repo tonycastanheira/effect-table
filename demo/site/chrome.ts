@@ -1,5 +1,6 @@
 // What every page of the site shares: the strip above the header, the header
 // and the footer.
+import manifest from "../../package.json"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { NavigationLinks } from "effect/ui/kit"
@@ -31,6 +32,11 @@ const iconButton = "inline-flex size-9 items-center justify-center rounded-md te
 
 export type Section = "home" | "docs" | "examples"
 
+/** Where the source and the published package live. The version is the one in package.json. */
+export const githubUrl = "https://github.com/tonycastanheira/effect-table"
+export const npmUrl = "https://www.npmjs.com/package/effect-table"
+const version: string = manifest.version
+
 const links = (root: string): ReadonlyArray<{ readonly section: Section; readonly label: string; readonly href: string }> => [
   { section: "docs", label: "Docs", href: docsHref({ root, slug: "index" }) },
   { section: "examples", label: "Examples", href: docsHref({ root, slug: "sorting-and-filtering" }) }
@@ -58,8 +64,8 @@ export const SiteHeader = <Msg, R = never>(h: Html.H<Msg>, options: {
         "uppercase hover:text-foreground"
     ).children(
       h.span.children(
-        "// Early days",
-        h.span.class("hidden sm:inline").children(" · not on npm yet"),
+        `// v${version} is on npm`,
+        h.span.class("hidden sm:inline").children(" · early days"),
         " · see the roadmap"
       ),
       Icon(h, { name: "arrowRight", class: "size-3.5" })
@@ -91,9 +97,12 @@ export const SiteHeader = <Msg, R = never>(h: Html.H<Msg>, options: {
           )
       }),
       h.div.key("end").class("ml-auto flex items-center gap-1").children(
-        h.span.class("mr-2 hidden rounded-md border px-2 py-1 font-mono text-[11px] text-muted-foreground sm:inline").children(
-          "v0.0.0"
-        ),
+        h.a.attr("href", npmUrl).class(
+          "mr-1 hidden rounded-md border px-2 py-1 font-mono text-[11px] text-muted-foreground hover:text-foreground sm:inline"
+        ).children(h.span.class("sr-only").children("effect-table on npm, version "), "v" + version),
+        h.a.attr("href", githubUrl).class(
+          "hidden items-center gap-1 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:text-foreground md:inline-flex"
+        ).children("GitHub", Icon(h, { name: "arrowUpRight", class: "size-3.5" })),
         h.button.attrs({
           type: "button",
           "aria-label": "Dark colour scheme",
@@ -130,7 +139,9 @@ const footerColumns = (root: string) => [
     links: [
       { label: "Roadmap", href: docsHref({ root, slug: "roadmap" }) },
       { label: "Accessibility", href: docsHref({ root, slug: "accessibility" }) },
-      { label: "The effectcn block", href: docsHref({ root, slug: "block" }) }
+      { label: "The effectcn block", href: docsHref({ root, slug: "block" }) },
+      { label: "GitHub", href: githubUrl, external: true },
+      { label: "npm", href: npmUrl, external: true }
     ]
   },
   {

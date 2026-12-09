@@ -58,7 +58,8 @@ const demos = [
   }
 ] as const
 
-const one = "const columns = Column.fromStruct(Invoice)"
+// The command in the hero, which a visitor copies to add the package.
+const one = "npm install effect-table effect"
 
 const solves: ReadonlyArray<{
   readonly problem: string
@@ -192,9 +193,9 @@ const Home = Html.component({
               "The columns come from your Schema, the state is a Schema, and the markup is yours."
             ),
             h.div.class("mx-auto mt-8 flex max-w-xl items-center rounded-lg border bg-card text-left").children(
-              h.span.class("border-r px-3 py-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase").children("ts"),
+              h.span.class("border-r px-3 py-3 font-mono text-[11px] tracking-[0.14em] text-muted-foreground uppercase").children("sh"),
               h.code.class("min-w-0 flex-1 overflow-x-auto px-3 font-mono text-[13px] whitespace-nowrap").children(one),
-              h.button.attrs({ type: "button", "aria-label": page.copied === one ? "Copied" : "Copy code" }).class(
+              h.button.attrs({ type: "button", "aria-label": page.copied === one ? "Copied" : "Copy the install command" }).class(
                 "mr-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground " +
                   "hover:bg-accent hover:text-foreground"
               ).on("click", () => copy(one)).children(Icon(h, { name: page.copied === one ? "check" : "copy" }))

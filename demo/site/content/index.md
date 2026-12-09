@@ -22,7 +22,7 @@ It aims to be for Effect what TanStack Table is for React, and it leans on Effec
 
 ::Features
 
-> **Status: early.** effect-table is not on npm yet, and Effect UI is itself marked experimental, so this API will change with it. It is a community project and is not affiliated with Effectful Technologies.
+> **Status: early.** effect-table is on npm as version 0.1. Effect UI is itself marked experimental, so this API will change with it. It is a community project and is not affiliated with Effectful Technologies.
 
 ## Your learning path
 
