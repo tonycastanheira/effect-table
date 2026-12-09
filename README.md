@@ -7,6 +7,8 @@ It aims to be for Effect what TanStack Table is for React, built on what
 Effect already has: columns come from a `Schema`, the state is a `Schema`,
 and the controls are the ones in Effect UI's kit.
 
+**[Docs and live examples](https://tonycastanheira.github.io/effect-table/)**
+
 > **Status: early.** Effect UI is itself marked
 > experimental, so this API will change with it. This is a community project
 > and is not affiliated with Effectful Technologies.
@@ -247,9 +249,9 @@ DataTable(h, {
 ```
 
 `bun run registry:build` writes its registry item to
-`demo/public/r/data-table.json`, which the site serves. Once the site is
-online and effect-table is on npm, the shadcn CLI can add the block to an
-effectcn project from that address.
+`demo/public/r/data-table.json`, which the site serves at
+`https://tonycastanheira.github.io/effect-table/r/data-table.json`. The shadcn CLI can add the block to an effectcn
+project from that address.
 
 ## Roadmap
 

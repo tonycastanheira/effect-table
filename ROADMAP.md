@@ -44,7 +44,7 @@ The first version, before the phases below:
 - [x] First npm release: `effect-table` 0.1.0
 - [x] A demo website in Effect's visual style, marked as a community project: built with effectcn's components, `bun run site:build`
 - [x] A homepage and docs laid out like effect.website: docs pages are Markdown, compiled by Effect UI's `Markdown` plugin, with the live examples placed in them
-- [ ] Put the demo website online
+- [x] Put the demo website online: GitHub Pages, deployed on each push to `main`
 
 ## Phase 3: column features
 

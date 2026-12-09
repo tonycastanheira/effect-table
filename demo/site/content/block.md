@@ -35,4 +35,4 @@ DataTable(h, {
 
 ## Adding it to a project
 
-The block's registry item is built to `r/data-table.json` on this site. Once the site is online and effect-table is on npm, the shadcn CLI can add the block to an effectcn project from that address.
+The block's registry item is on this site at `https://tonycastanheira.github.io/effect-table/r/data-table.json`. The shadcn CLI can add the block to an effectcn project from that address.
