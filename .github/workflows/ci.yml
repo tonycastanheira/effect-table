@@ -11,6 +11,10 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # To prove to Codecov that the coverage report comes from this repository.
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -19,6 +23,13 @@ jobs:
       - run: bun install --frozen-lockfile
       # The type checker, then the tests.
       - run: bun run validate
+      # The tests again, measuring how much of `src` they run, for Codecov.
+      - run: bun run test:coverage
+      - uses: codecov/codecov-action@v7
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          disable_search: true
       # What npm would publish, and the website.
       - run: bun run build
       - run: bun run site:build

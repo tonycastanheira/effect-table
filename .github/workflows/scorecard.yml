@@ -1,0 +1,37 @@
+name: Scorecard
+
+# OpenSSF Scorecard rates the repository's security practices and publishes
+# the score, which the badge in the README shows.
+# https://github.com/ossf/scorecard
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Mondays at 07:15 UTC.
+    - cron: "15 7 * * 1"
+  # Run again when the branch rules change, since the score depends on them.
+  branch_protection_rule:
+
+# Scorecard refuses to publish from a workflow with write access at this level.
+permissions: read-all
+
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    permissions:
+      # To list the findings under the Security tab.
+      security-events: write
+      # To prove to Scorecard's API that the results come from this repository.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ossf/scorecard-action@v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+      - uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: results.sarif

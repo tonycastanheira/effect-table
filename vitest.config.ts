@@ -9,4 +9,11 @@ export const alias = [
   { find: /^effect-table$/, replacement: at("./src/index.ts") }
 ]
 
-export default defineConfig({ resolve: { alias } })
+export default defineConfig({
+  resolve: { alias },
+  test: {
+    // `bun run test:coverage` measures how much of the library the tests run.
+    // The demo site and the styled block are not the published package.
+    coverage: { provider: "v8", include: ["src/**"], reporter: ["text-summary", "lcov"] }
+  }
+})

@@ -46,6 +46,7 @@ bun run test:watch
 bun run demo
 bun run site:build   # the static site, into dist-site/
 bun run build        # what npm publishes, into dist/
+bun run test:coverage   # the tests, with how much of src they run
 ```
 
 ## Publishing
@@ -55,3 +56,12 @@ bun run build        # what npm publishes, into dist/
 name `effect-table` points at `src` through `paths` in `tsconfig.json` and the
 alias in `vitest.config.ts`, which the demo's Vite config shares. Only `dist`,
 the README and the licence are published. Never publish without being asked.
+
+## Project tools
+
+All free for open source, each with a badge in the README:
+
+- **Dependabot** (`.github/dependabot.yml`): weekly update pull requests. It leaves new minors of `effect` alone; those are made by hand with the peer range.
+- **CodeQL** (`.github/workflows/codeql.yml`): GitHub's code scanner, on each push and weekly.
+- **OpenSSF Scorecard** (`.github/workflows/scorecard.yml`): a public score for the repo's security practices. Its workflow must keep to Scorecard's rules: no write permissions at the top, and only its approved actions in the job.
+- **Codecov**: CI runs `bun run test:coverage` and uploads `coverage/lcov.info`, signed in through GitHub's OIDC, so there is no token to store.

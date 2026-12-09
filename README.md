@@ -1,5 +1,13 @@
 # effect-table
 
+[![npm version](https://img.shields.io/npm/v/effect-table)](https://www.npmjs.com/package/effect-table)
+[![CI](https://github.com/tonycastanheira/effect-table/actions/workflows/ci.yml/badge.svg)](https://github.com/tonycastanheira/effect-table/actions/workflows/ci.yml)
+[![Test coverage](https://codecov.io/gh/tonycastanheira/effect-table/graph/badge.svg)](https://codecov.io/gh/tonycastanheira/effect-table)
+[![CodeQL](https://github.com/tonycastanheira/effect-table/actions/workflows/codeql.yml/badge.svg)](https://github.com/tonycastanheira/effect-table/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tonycastanheira/effect-table/badge)](https://scorecard.dev/viewer/?uri=github.com/tonycastanheira/effect-table)
+[![Package size](https://img.shields.io/npm/unpacked-size/effect-table)](https://www.npmjs.com/package/effect-table)
+[![Licence: MIT](https://img.shields.io/npm/l/effect-table)](LICENSE)
+
 A headless data table for [Effect](https://effect.website). It holds the
 table's state and works out which rows to show. You write the markup.
 
