@@ -58,6 +58,17 @@ name `effect-table` points at `src` through `paths` in `tsconfig.json` and the
 alias in `vitest.config.ts`, which the demo's Vite config shares. Only `dist`,
 the README and the licence are published. Never publish without being asked.
 
+A release is made by `.github/workflows/release.yml`, when a tag is pushed:
+
+1. Set the version in `package.json` and write its section in `CHANGELOG.md`.
+2. Commit and push `main`, and wait for CI.
+3. Push the tag `v<version>` on that commit.
+
+The workflow checks the tag against `package.json`, publishes to npm and
+creates the GitHub release from the changelog section. npm trusts the workflow
+by its file name (trusted publishing, set on npmjs.com), so no token is stored.
+Ask before each push and before the tag.
+
 ## Project tools
 
 All free for open source, each with a badge in the README:
