@@ -64,7 +64,8 @@ The example wraps its table in `GridNavigation`, from `effect-table/effect-ui`. 
 | Arrow keys | Move one cell. They stop at the edges. |
 | Home, End | The first and the last cell of the row. |
 | Ctrl+Home, Ctrl+End | The first and the last cell of the table. |
-| Enter, F2 | Reported to you as `Activated`. The example opens and closes a row with it, through `toggleSubRows`. |
+| Page Up, Page Down | Ten rows up or down, or as many as `pageSize` says. |
+| Enter, F2 | Reported to you as `Activated`. The example opens and closes a row with it, through `toggleSubRows`. If the cell was given a `control`, focus moves to it. |
 | Escape, on a control in a cell | Back to the cell. |
 
 A key pressed inside a text field is left alone.

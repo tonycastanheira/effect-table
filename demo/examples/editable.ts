@@ -178,7 +178,12 @@ export const Example = Html.component({
                       if (column.kind === "boolean") {
                         return box.children(
                           h.span.class("flex h-7 items-center").children(
-                            Switch(h, { size: "sm", ...table.editToggle(cell) }).attr("aria-label", name)
+                            // Enter on the cell moves to the switch.
+                            cells.control({
+                              element: Switch(h, { size: "sm", ...table.editToggle(cell) }).attr("aria-label", name),
+                              row: rowIndex + 1,
+                              column: columnIndex
+                            })
                           )
                         )
                       }
@@ -188,7 +193,11 @@ export const Example = Html.component({
                             key: "date-" + key,
                             ...table.editDate(cell),
                             view: (dateField) =>
-                              dateField.input(h.input.class(inputVariants({ size: "sm" }))).attr("aria-label", name)
+                              cells.control({
+                                element: dateField.input(h.input.class(inputVariants({ size: "sm" }))).attr("aria-label", name),
+                                row: rowIndex + 1,
+                                column: columnIndex
+                              })
                           })
                         )
                       }

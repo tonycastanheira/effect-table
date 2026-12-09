@@ -60,7 +60,9 @@ GridNavigation(h, {
 })
 ```
 
-`startEdit` gives nothing for a cell that can't be edited, and for a yes/no or date cell, which has no editor to open. Tab reaches those controls.
+`startEdit` gives nothing for a cell that can't be edited, and for a yes/no or date cell, which has no editor to open.
+
+For those cells, pass the switch or the date input through `GridNavigation`'s `control` part, with the cell's row and column. Enter or F2 on the cell then moves focus to that control, and Escape comes back to the cell. The example does this for its Issued and Urgent columns.
 
 ## Choices, yes or no, and dates
 

@@ -15,9 +15,15 @@
  * | :----- | :------------------------------- | :------------------------------------ |
  * | `grid` | `<table>`                        | `role="grid"`, or `"treegrid"`        |
  * | `cell` | `<th>` or `<td>`, every cell     | `tabindex`, a ref, and its key moves  |
+ * | `control` | a control inside a cell, optional | a ref, so Enter can move to it     |
  *
  * `cell` takes `{ element, row, column }`, counted from 0 over the cells as
  * drawn, header rows included. Pass every cell of the table through it.
+ *
+ * `control` takes the same, for the one control Enter should move to in
+ * that cell: a switch, a date field, a link. A cell with a single button
+ * that opens something, such as an editor, doesn't need it: act on
+ * `Activated` instead.
  *
  * **Keyboard**
  *
@@ -26,6 +32,8 @@
  * | Arrow keys             | the next cell that way, stopping at the edges |
  * | Home, End              | the first or last cell of the row      |
  * | Ctrl+Home, Ctrl+End    | the first or last cell of the table    |
+ * | Page Up, Page Down     | `pageSize` rows up or down, 10 unless set |
+ * | Enter, F2              | the cell's `control`, when it has one  |
  * | Escape, on a control inside a cell | that cell                  |
  *
  * A key pressed in a text field inside a cell is left to the field. So is a
@@ -53,11 +61,13 @@ import { DirectionProvider, ListNavigation } from "effect/ui/kit"
  * The props of a `GridNavigation`: how many `rows` and `columns` of cells
  * are drawn, header rows included. `tree: true` is for rows that hold rows:
  * the table then has `role="treegrid"`, which lets its rows say their level.
+ * `pageSize` is how many rows Page Up and Page Down move, 10 unless set.
  */
 export const GridNavigationProps = Schema.Struct({
   rows: Schema.Number,
   columns: Schema.Number,
-  tree: Schema.optionalKey(Schema.Boolean)
+  tree: Schema.optionalKey(Schema.Boolean),
+  pageSize: Schema.optionalKey(Schema.Number)
 })
 
 export type GridNavigationProps = typeof GridNavigationProps.Type
@@ -81,12 +91,20 @@ const Cell = Html.ref("GridNavigationCell", "td")
 
 const refOf = (row: number, column: number) => Cell.at(`${row}:${column}`)
 
+// The control Enter moves to in a cell, when the cell was given one.
+const Control = Html.ref("GridNavigationControl", "button")
+
+const controlOf = (row: number, column: number) => Control.at(`${row}:${column}`)
+
+// What `control` accepts: the elements a control in a cell is drawn as.
+const controlTags = ["button", "input", "select", "textarea", "a", "div", "span"] as const
+
 // Inside the grid, whatever the last active cell was before rows or columns went away.
 const clamp = (at: number, count: number): number => Math.max(0, Math.min(at, count - 1))
 
 const movesFocus = (key: string): boolean =>
   key === "ArrowUp" || key === "ArrowDown" || key === "ArrowLeft" || key === "ArrowRight" || key === "Home" ||
-  key === "End"
+  key === "End" || key === "PageUp" || key === "PageDown"
 
 export const GridNavigation = Html.component({
   name: "GridNavigation",
@@ -103,7 +121,12 @@ export const GridNavigation = Html.component({
     FocusedCell: ($, { column, row }) =>
       $.model.row === row && $.model.column === column && $.model.self ? $.model : { row, column, self: true },
     BlurredCell: ($) => $.model.self ? { ...$.model, self: false } : $.model,
-    PressedActivate: ($, at) => $.set($.model).emit(GridNavigationEvents.Activated(at)),
+    // Tell the consumer, who may open an editor, and move to the cell's
+    // control. A cell without one has nothing under that ref, so nothing moves.
+    PressedActivate: ($, at) =>
+      $.set($.model)
+        .emit(GridNavigationEvents.Activated(at))
+        .run(HtmlCommand.Focus.make({ ref: controlOf(at.row, at.column) }).pipe(Command.asNoop)),
     // Out of a control and back to its cell, where the arrow keys move again.
     PressedEscape: ($, at) =>
       $.set({ ...at, self: $.model.self }).run(HtmlCommand.Focus.make({ ref: refOf(at.row, at.column) }).pipe(Command.asNoop)),
@@ -113,15 +136,18 @@ export const GridNavigation = Html.component({
       const rtl = $.reads.direction?.direction === "rtl"
       const vertical = key === "ArrowUp" || key === "ArrowDown" || (ctrl && (key === "Home" || key === "End"))
       const horizontal = !vertical || ctrl
-      const target = {
-        row: vertical
-          ? ListNavigation.target(key, { at: row, last: lastRow, orientation: "vertical", loop: "none" }) ?? row
-          : row,
-        column: horizontal
-          ? ListNavigation.target(key, { at: column, last: lastColumn, orientation: "horizontal", rtl, loop: "none" }) ??
-            column
-          : column
-      }
+      const pageSize = $.props.pageSize ?? 10
+      const target = key === "PageUp" || key === "PageDown"
+        ? { row: clamp(row + (key === "PageUp" ? -pageSize : pageSize), $.props.rows), column }
+        : {
+          row: vertical
+            ? ListNavigation.target(key, { at: row, last: lastRow, orientation: "vertical", loop: "none" }) ?? row
+            : row,
+          column: horizontal
+            ? ListNavigation.target(key, { at: column, last: lastColumn, orientation: "horizontal", rtl, loop: "none" }) ??
+              column
+            : column
+        }
       return target.row < 0 || target.column < 0 || (target.row === row && target.column === column)
         ? $.model
         : $.set({ ...target, self: $.model.self }).run(HtmlCommand.Focus.make({ ref: refOf(target.row, target.column) }).pipe(Command.asNoop))
@@ -146,12 +172,17 @@ export const GridNavigation = Html.component({
           },
           { preventDefault: true }
         ))
+    const control = p.part(controlTags, (b, at: { readonly row: number; readonly column: number }) =>
+      b.ref(controlOf(at.row, at.column) as never))
     return {
       /** The cell that is the tab stop. */
       active,
       grid: p.part("table", (b) => b.attr("role", p.props.tree === true ? "treegrid" : "grid")),
       cell: <B extends Parameters<typeof cell>[0]>(part: { readonly element: B; readonly row: number; readonly column: number }) =>
-        cell(part.element, { row: part.row, column: part.column })
+        cell(part.element, { row: part.row, column: part.column }),
+      /** The control in a cell that Enter or F2 on the cell moves to. */
+      control: <B extends Parameters<typeof control>[0]>(part: { readonly element: B; readonly row: number; readonly column: number }) =>
+        control(part.element, { row: part.row, column: part.column })
     }
   }
 })

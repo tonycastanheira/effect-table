@@ -77,7 +77,7 @@ The first version, before the phases below:
 ## Phase 6: beyond TanStack Table
 
 - [x] Arrow-key movement between cells, with the ARIA grid pattern: `GridNavigation`, on the kit's `ListNavigation` for each axis and `DirectionProvider`
-- [ ] Enter to move from a cell to the controls inside it, and Page Up and Page Down. Escape back to the cell is done, except from a control that handles keys itself, such as the kit's `Select`: Effect UI gives a key to the innermost handler only
+- [x] Enter to move from a cell to the control inside it, with `GridNavigation`'s `control` part, and Page Up and Page Down. Escape goes back to the cell, except from a control that handles keys itself, such as the kit's `Select`: Effect UI gives a key to the innermost handler only
 - [x] Editable cells checked by the row's Schema: `Editing`, `editButton`, `editInput` and `edit`, with the kit's `Input` and `Field`
 - [x] A number editor on the kit's `NumberField`: `editNumber`
 - [x] Editors for choice, yes/no and date columns, on the kit's `Select`, `Switch` and `DateField`: `editSelect`, `editToggle` and `editDate`

@@ -223,3 +223,91 @@ describe("GridNavigation for a tree", () => {
     )
   })
 })
+
+describe("GridNavigation's pages and controls", () => {
+  const Message = UiSchema.TaggedEnum({ Activated: { at: Schema.String } })
+  // Twelve rows of two cells. The second cell of row 1 holds a switch, given as its control.
+  const tall = (pageSize: number | undefined) =>
+    Html.component({ name: "Tall", model: Schema.String, message: Message }).make({
+      init: () => "none",
+      update: { Activated: (_, { at }) => at },
+      view: (h, last) =>
+        h.div(
+          h.p.attr("role", "status").children(last),
+          GridNavigation(h, {
+            props: { rows: 12, columns: 2, ...(pageSize === undefined ? {} : { pageSize }) },
+            onEmit: { Activated: ({ column, row }) => Message.Activated({ at: `${row}:${column}` }) },
+            view: (navigation) =>
+              navigation.grid(h.table).children(
+                Array.from({ length: 12 }, (_, row) =>
+                  h.tr.key(String(row)).children(
+                    [0, 1].map((column) =>
+                      navigation.cell({ element: h.td.key(String(column)), row, column })
+                        .attr("aria-label", `${row}:${column}`)
+                        .children(
+                          row === 1 && column === 1
+                            ? navigation.control({ element: h.button.attr("aria-label", "Urgent"), row, column }).children("No")
+                            : "text"
+                        )
+                    )
+                  )
+                )
+              )
+          })
+        )
+    })
+  const play = (
+    pageSize: number | undefined,
+    steps: (p: Effect.Success<ReturnType<typeof mount>>) => Effect.Effect<void, unknown>
+  ) => Effect.runPromise(mount(pageSize).pipe(Effect.flatMap(steps), Effect.scoped, Effect.provide(TestHost.layer())) as Effect.Effect<void>)
+  const mount = (pageSize: number | undefined) => HtmlPlay.make(tall(pageSize), {})
+  const status = HtmlLocator.role("status")
+
+  test("Page Down and Page Up move by pageSize rows and stop at the edges", () =>
+    play(5, (p) =>
+      Effect.gen(function*() {
+        yield* p.focus(cell("0:1"))
+        yield* p.press("PageDown")
+        yield* p.expect(cell("5:1")).toBeFocused()
+        yield* p.press("PageDown")
+        yield* p.press("PageDown")
+        yield* p.expect(cell("11:1")).toBeFocused()
+        yield* p.press("PageUp")
+        yield* p.expect(cell("6:1")).toBeFocused()
+        yield* p.press("PageUp")
+        yield* p.press("PageUp")
+        yield* p.expect(cell("0:1")).toBeFocused()
+      })
+    ))
+
+  test("a page is ten rows unless pageSize says otherwise", () =>
+    play(undefined, (p) =>
+      Effect.gen(function*() {
+        yield* p.focus(cell("0:0"))
+        yield* p.press("PageDown")
+        yield* p.expect(cell("10:0")).toBeFocused()
+      })
+    ))
+
+  test("Enter on a cell moves to its control, and Escape comes back", () =>
+    play(5, (p) =>
+      Effect.gen(function*() {
+        yield* p.focus(cell("1:1"))
+        yield* p.press("Enter")
+        yield* p.expect(HtmlLocator.label("Urgent")).toBeFocused()
+        yield* p.expect(status).toHaveText("1:1")
+        yield* p.press("Escape")
+        yield* p.expect(cell("1:1")).toBeFocused()
+      })
+    ))
+
+  test("Enter on a cell with no control leaves focus on the cell", () =>
+    play(5, (p) =>
+      Effect.gen(function*() {
+        yield* p.focus(cell("2:0"))
+        yield* p.press("F2")
+        yield* p.expect(status).toHaveText("2:0")
+        yield* p.expect(cell("2:0")).toBeFocused()
+      })
+    ))
+})
