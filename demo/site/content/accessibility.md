@@ -21,7 +21,7 @@ Every control is a native element or a kit component, so Tab reaches it and Spac
 
 - Columns move with the keyboard through the kit's `SortableList`, and resize through a slider.
 - `columnMenu` gives each column "Move left", "Move right", "Narrower", "Wider" and "Reset width", so nothing needs a drag. This is WCAG 2.5.7.
-- `GridNavigation` makes a table one Tab stop and moves between cells with the arrow keys.
+- `GridNavigation` makes a table one Tab stop and moves between cells with the arrow keys. Pass the controls inside cells through its `control` part, so Tab doesn't stop at each of them and Enter reaches them.
 
 ## What stays yours
 

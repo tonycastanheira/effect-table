@@ -127,9 +127,14 @@ export const Example = Html.component({
                       row: 0,
                       column: index
                     }).children(
-                      table.sortButton({
-                        element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
-                        column: column.id
+                      // Enter on the header cell moves to its button.
+                      cells.control({
+                        element: table.sortButton({
+                          element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
+                          column: column.id
+                        }),
+                        row: 0,
+                        column: index
                       }).children(column.header)
                     )
                   })
@@ -157,7 +162,11 @@ export const Example = Html.component({
                             ...binding,
                             view: (select) =>
                               h.div(
-                                SelectTrigger(h, select, { size: "sm", class: "w-full min-w-0" }).attr("aria-label", name).children(
+                                cells.control({
+                                  element: SelectTrigger(h, select, { size: "sm", class: "w-full min-w-0" }).attr("aria-label", name),
+                                  row: rowIndex + 1,
+                                  column: columnIndex
+                                }).children(
                                   SelectValue(h, select),
                                   SelectIcon(h, select)
                                 ),
@@ -241,7 +250,9 @@ export const Example = Html.component({
                             h.span.class("truncate").children(text),
                             editor.canEdit
                               ? table.editButton({
-                                element: h.button.class(editClass).ref(EditButton.at(key)).attr("aria-label", "Edit " + name),
+                                // For the mouse. With the keyboard, Enter on the cell starts the edit.
+                                element: h.button.class(editClass).ref(EditButton.at(key)).attr("aria-label", "Edit " + name)
+                                  .attr("tabindex", "-1"),
                                 ...cell
                               }).children(h.span.attr("aria-hidden", "true").children("✎"))
                               : undefined

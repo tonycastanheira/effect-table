@@ -115,9 +115,14 @@ export const Example = Html.component({
                           }),
                           index
                         }) }).children(
-                          table.sortButton({
-                            element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
-                            column: column.id
+                          // Enter on the header cell moves to its button.
+                          keys.control({
+                            element: table.sortButton({
+                              element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
+                              column: column.id
+                            }),
+                            row: 0,
+                            column: index
                           }).children(column.header)
                         )
                       })

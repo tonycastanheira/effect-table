@@ -3,6 +3,10 @@
 What changed in each release. The release workflow copies a version's section
 into its GitHub release, so write the section before tagging.
 
+## Unreleased
+
+- **A grid is one Tab stop.** `GridNavigation`'s `control` part now gives the control `tabindex="-1"`, so Tab moves past the grid and Enter or F2 on the cell reaches the control. A control you pass through it can no longer be reached with Tab.
+
 ## 0.2.1
 
 - **Arrow keys in a `VirtualGrid` table.** `GridNavigation`'s `grid` and `cell` parts take a `<div>`, and a key can move to a cell that isn't drawn yet: scroll the table to `active`, and focus arrives once the cell exists.

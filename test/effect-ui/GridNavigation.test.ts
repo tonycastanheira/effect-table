@@ -292,6 +292,8 @@ describe("GridNavigation's pages and controls", () => {
   test("Enter on a cell moves to its control, and Escape comes back", () =>
     play(5, (p) =>
       Effect.gen(function*() {
+        // Out of the Tab order, so Tab passes the grid by.
+        yield* p.expect(HtmlLocator.label("Urgent")).toHaveAttribute("tabindex", "-1")
         yield* p.focus(cell("1:1"))
         yield* p.press("Enter")
         yield* p.expect(HtmlLocator.label("Urgent")).toBeFocused()

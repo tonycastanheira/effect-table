@@ -83,9 +83,14 @@ export const Example = Html.component({
                       row: 0,
                       column: index
                     }).children(
-                      table.sortButton({
-                        element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
-                        column: column.id
+                      // Enter on the header cell moves to its button.
+                      cells.control({
+                        element: table.sortButton({
+                          element: TableSortButton(h, { direction: direction === undefined ? "none" : ariaSort[direction] }),
+                          column: column.id
+                        }),
+                        row: 0,
+                        column: index
                       }).children(column.header)
                     )
                   })
@@ -101,7 +106,8 @@ export const Example = Html.component({
                       // Set in by its depth, with the button before the name.
                       h.span.class("flex items-center gap-1").style({ paddingLeft: `${entry.depth * 24}px` }).children(
                         table.expandButton({
-                          element: h.button.class(expandClass).attr("aria-label", "Invoices of " + entry.row.name),
+                          // For the mouse. With the keyboard, Enter on the cell opens the row.
+                          element: h.button.class(expandClass).attr("aria-label", "Invoices of " + entry.row.name).attr("tabindex", "-1"),
                           row: entry.row
                         }).children(h.span.attr("aria-hidden", "true").children("›")),
                         entry.row.name

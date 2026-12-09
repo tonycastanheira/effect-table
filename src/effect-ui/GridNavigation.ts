@@ -15,15 +15,17 @@
  * | :----- | :------------------------------- | :------------------------------------ |
  * | `grid` | `<table>`                        | `role="grid"`, or `"treegrid"`        |
  * | `cell` | `<th>` or `<td>`, every cell     | `tabindex`, a ref, and its key moves  |
- * | `control` | a control inside a cell, optional | a ref, so Enter can move to it     |
+ * | `control` | a control inside a cell, optional | `tabindex="-1"` and a ref, so Enter moves to it |
  *
  * `cell` takes `{ element, row, column }`, counted from 0 over the cells as
  * drawn, header rows included. Pass every cell of the table through it.
  *
  * `control` takes the same, for the one control Enter should move to in
- * that cell: a switch, a date field, a link. A cell with a single button
- * that opens something, such as an editor, doesn't need it: act on
- * `Activated` instead.
+ * that cell: a switch, a date field, a link, a header's sort button. It
+ * leaves the Tab order, so Tab moves past the grid instead of through every
+ * control in it. A cell with a single button that opens something, such as
+ * an editor, doesn't need it: act on `Activated`, and give that button
+ * `tabindex="-1"` yourself.
  *
  * **Keyboard**
  *
@@ -204,7 +206,8 @@ export const GridNavigation = Html.component({
           { preventDefault: true }
         ))
     const control = p.part(controlTags, (b, at: { readonly row: number; readonly column: number }) =>
-      b.ref(controlOf(at.row, at.column) as never))
+      // Out of the Tab order: the grid is one Tab stop, and Enter reaches the control.
+      b.attr("tabindex", "-1").ref(controlOf(at.row, at.column) as never))
     return {
       /** The cell that is the tab stop. */
       active,
