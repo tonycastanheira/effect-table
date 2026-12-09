@@ -42,6 +42,7 @@ The first version, before the phases below:
 - [x] Ready to publish: a build to `dist`, a manifest that ships only that, and a CI workflow
 - [x] GitHub repository, with `repository` and `homepage` in `package.json`
 - [x] First npm release: `effect-table` 0.1.0
+- [x] 0.2.0: Page Up and Page Down, Enter into a cell's control, and virtualized columns
 - [x] A demo website in Effect's visual style, marked as a community project: built with effectcn's components, `bun run site:build`
 - [x] A homepage and docs laid out like effect.website: docs pages are Markdown, compiled by Effect UI's `Markdown` plugin, with the live examples placed in them
 - [x] Put the demo website online: GitHub Pages, deployed on each push to `main`
