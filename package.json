@@ -1,6 +1,6 @@
 {
   "name": "effect-table",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Headless data tables for Effect: table state as a Schema, pure row models, and parts for Effect UI",
   "type": "module",
   "license": "MIT",
