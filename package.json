@@ -1,0 +1,71 @@
+{
+  "name": "effect-table",
+  "version": "0.1.0",
+  "description": "Headless data tables for Effect: table state as a Schema, pure row models, and parts for Effect UI",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tonycastanheira/effect-table.git"
+  },
+  "homepage": "https://github.com/tonycastanheira/effect-table#readme",
+  "bugs": "https://github.com/tonycastanheira/effect-table/issues",
+  "keywords": [
+    "effect",
+    "effect-ui",
+    "table",
+    "data-table",
+    "datagrid",
+    "headless",
+    "schema"
+  ],
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./effect-ui": {
+      "types": "./dist/effect-ui/index.d.ts",
+      "default": "./dist/effect-ui/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate": "bun run typecheck && bun run test",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepublishOnly": "bun run validate && bun run build",
+    "demo": "vite demo --port 5199 --strictPort",
+    "pages": "bun scripts/pages.mjs",
+    "site:build": "bun run registry:build && bun run pages && vite build demo",
+    "site:preview": "vite preview demo --port 5198 --strictPort",
+    "registry:build": "bun scripts/registry.mjs"
+  },
+  "peerDependencies": {
+    "effect": "~4.2.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "effect": "4.2.1",
+    "shiki": "^4.6.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  },
+  "imports": {
+    "#ui/*": "./demo/ui/*.ts",
+    "#lib/*": "./demo/lib/*.ts"
+  }
+}

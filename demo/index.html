@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Headless data tables for Effect UI: sorting, filtering, selection and editing, with columns read from a Schema." />
+    <title>effect-table: data tables for Effect, from your Schema</title>
+    <script>
+      // The colour scheme, set before the first paint: the visitor's choice, or else the system's.
+      const stored = (() => { try { return localStorage.getItem("theme") } catch { return null } })()
+      document.documentElement.classList.toggle("dark", stored === null ? matchMedia("(prefers-color-scheme: dark)").matches : stored === "dark")
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./site/home.ts"></script>
+  </body>
+</html>

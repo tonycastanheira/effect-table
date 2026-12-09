@@ -1,0 +1,80 @@
+---
+description: A cell edits through the kit control for its kind, and a draft is checked against the row's Schema before your code sees it.
+---
+
+# Editing
+
+::Example{name="editable"}
+
+## Who keeps the rows
+
+The table never changes your rows. Pass `onEdit`, and it is called with a value that has already passed the column's Schema.
+
+```ts
+DataTable({
+  rows: model.rows,
+  columns,
+  state: model.table,
+  rowId: (row) => row.id,
+  onChange: (state) => Message.ChangedTable({ state }),
+  onEdit: (edit) => Message.EditedCell(edit),
+  view
+})
+```
+
+An edit has the `rowId`, the `column`, the new `value`, and the `state` with the editor closed. Store both in one update.
+
+## Text and numbers
+
+A text or number cell opens an editor. `editor(cell)` says whether the cell is being edited, its draft and its error.
+
+| Part or binding | Goes on |
+| :-- | :-- |
+| `editButton` | A `<button>` that opens the editor |
+| `editInput` | The `<input>`: Enter keeps the draft, Escape drops it |
+| `edit(cell)` | The kit's `Input` |
+| `editNumber(cell)` | The kit's `NumberField` |
+
+A draft the Schema refuses stays open, and `editor(cell).error` holds the Schema's own message. The example shows it with the kit's `Field`, which ties the message to the input for a screen reader.
+
+## From the keyboard
+
+The example's table is wrapped in `GridNavigation`, so the arrow keys move between cells. Enter or F2 on a cell opens its editor: `GridNavigation` reports the key as `Activated`, and `startEdit` is the message that opens the editor.
+
+```ts
+GridNavigation(h, {
+  props: { rows: table.visible.length + 1, columns: table.columns.length },
+  onEmit: {
+    // Row 0 is the header row.
+    Activated: ({ row, column }) =>
+      row === 0
+        ? undefined
+        : table.startEdit({ row: table.visible[row - 1], column: table.columns[column].id })
+  },
+  view
+})
+```
+
+`startEdit` gives nothing for a cell that can't be edited, and for a yes/no or date cell, which has no editor to open. Tab reaches those controls.
+
+## Choices, yes or no, and dates
+
+These three hand over a whole value, so they keep a change at once, with no Enter step.
+
+```ts
+Select(h, { ...table.editSelect(cell), view })
+
+Switch(h, table.editToggle(cell))
+
+DateField(h, { ...table.editDate(cell), view })
+```
+
+| Binding | Kit control | When the value is kept |
+| :-- | :-- | :-- |
+| `editSelect(cell)` | `Select` | On a pick |
+| `editToggle(cell)` | `Switch` | On a change |
+| `editDate(cell)` | `DateField` | On a finished date |
+
+## Which cells can be edited
+
+A column read from a Schema can be edited unless its kind is `other`. Turn one off with `editable: false`. Without `onEdit`, every editor is disabled.

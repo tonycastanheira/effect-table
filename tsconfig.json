@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2023",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "paths": {
+      "effect-table": ["./src/index.ts"],
+      "effect-table/effect-ui": ["./src/effect-ui/index.ts"]
+    },
+    "types": [
+      "vite/client",
+      "effect/ui/html/MarkdownContent"
+    ]
+  },
+  "include": [
+    "src",
+    "test",
+    "demo",
+    "registry",
+    "vitest.config.ts"
+  ]
+}

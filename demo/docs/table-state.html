@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-page="table-state">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Everything the table shows follows from one value, which your component owns." />
+    <title>Table state | effect-table</title>
+    <script>
+      // The colour scheme, set before the first paint: the visitor's choice, or else the system's.
+      const stored = (() => { try { return localStorage.getItem("theme") } catch { return null } })()
+      document.documentElement.classList.toggle("dark", stored === null ? matchMedia("(prefers-color-scheme: dark)").matches : stored === "dark")
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="../site/docs.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-page="sub-rows">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Rows that hold rows, drawn as a tree that opens level by level, and moved through with the arrow keys." />
+    <title>Sub-rows | effect-table</title>
+    <script>
+      // The colour scheme, set before the first paint: the visitor's choice, or else the system's.
+      const stored = (() => { try { return localStorage.getItem("theme") } catch { return null } })()
+      document.documentElement.classList.toggle("dark", stored === null ? matchMedia("(prefers-color-scheme: dark)").matches : stored === "dark")
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="../site/docs.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-page="without-a-ui">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The core has no view. It is how a server pages a query and how a test checks a filter." />
+    <title>Without a UI | effect-table</title>
+    <script>
+      // The colour scheme, set before the first paint: the visitor's choice, or else the system's.
+      const stored = (() => { try { return localStorage.getItem("theme") } catch { return null } })()
+      document.documentElement.classList.toggle("dark", stored === null ? matchMedia("(prefers-color-scheme: dark)").matches : stored === "dark")
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="../site/docs.ts"></script>
+  </body>
+</html>
