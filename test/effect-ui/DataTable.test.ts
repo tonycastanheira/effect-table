@@ -900,6 +900,61 @@ describe("without pages", () => {
     })
     expect(bind({ search: "ada" }, (table) => table.virtualList({ rowHeight: 36 }).props.count)).toBe(1)
   })
+
+  test("virtualGrid gives the kit both axes: the rows as virtualList does, and each drawn column's width", () => {
+    const widths = bind({}, (table) => table.columns.map((column: { id: string }) => table.sizeOf(column.id)))
+    expect(bind({}, (table) => table.virtualGrid({ rowHeight: 36 }).props)).toEqual({
+      rows: { count: 5, size: 36, setSize: 6, firstPosition: 2 },
+      columns: { count: widths.length, size: widths[0], sizes: widths }
+    })
+    expect(bind({ search: "ada" }, (table) => table.virtualGrid({ rowHeight: 36 }).props.rows.count)).toBe(1)
+  })
+
+  test("virtualGrid follows a resized column and leaves out a hidden one", () => {
+    const first = bind({}, (table) => table.columns[0].id as string)
+    const resized = bind({ columnSizes: { [first]: 240 } }, (table) => table.virtualGrid({ rowHeight: 36 }).props.columns)
+    expect(resized.sizes[0]).toBe(240)
+    const all = bind({}, (table) => table.virtualGrid({ rowHeight: 36 }).props.columns.count)
+    const hidden = bind({ hiddenColumns: [first] }, (table) => table.virtualGrid({ rowHeight: 36 }).props.columns)
+    expect(hidden.count).toBe(all - 1)
+    expect(hidden.sizes).toHaveLength(all - 1)
+  })
+})
+
+describe("a table drawn without table elements", () => {
+  // What the kit's VirtualGrid needs: rows and header cells that are `<div>`s with roles.
+  const Divs = Html.component({ name: "Divs", model: Schema.Null, message: Schema.Never }).make({
+    init: () => null,
+    update: ($) => $.model,
+    view: (h) =>
+      DataTable({
+        rows,
+        columns,
+        state: { ...TableState.initial, sorting: [{ column: "amount", direction: "asc" }] },
+        rowId: (row: Invoice) => row.id,
+        onChange: (): never => {
+          throw new Error("nothing changes here")
+        },
+        view: (table) =>
+          h.div.attr("role", "table").children(
+            h.div.attr("role", "row").children(
+              table.columnHeader({ element: h.div.attr("role", "columnheader"), column: "amount" }).children("Amount")
+            ),
+            table.visible.map((row) =>
+              table.row({ element: h.div.attr("role", "row"), row }).children(h.div.attr("role", "cell").children(row.customer))
+            )
+          )
+      })
+  })
+
+  test("columnHeader on a div says how it is sorted, without a scope, and row keys by id", () =>
+    run(Effect.gen(function*() {
+      const s = yield* HtmlScene.make(Divs, {})
+      const header = HtmlLocator.role("columnheader")
+      s.expect(header).toHaveAttribute("aria-sort", "ascending")
+      s.expect(header).toHaveAttribute("scope", false)
+      s.expect(HtmlLocator.role("row")).toHaveCount(6)
+    })))
 })
 
 describe("facets", () => {

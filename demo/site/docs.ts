@@ -15,6 +15,7 @@ import { Example as NativeExample } from "../examples/native.ts"
 import { Example as ServerExample, GetInvoices } from "../examples/server.ts"
 import { Example as TreeExample } from "../examples/tree.ts"
 import { Example as VirtualExample } from "../examples/virtual.ts"
+import { Example as WideExample } from "../examples/wide.ts"
 import { Eyebrow, SiteFooter, SiteHeader } from "./chrome.ts"
 import { CodeBlock } from "./code.ts"
 import { CopyText, isDark, SetTheme } from "./commands.ts"
@@ -150,6 +151,7 @@ const examples = {
   tree: TreeExample,
   editable: EditableExample,
   virtual: VirtualExample,
+  wide: WideExample,
   server: ServerExample,
   block: BlockExample
 } as const

@@ -57,7 +57,8 @@ The first version, before the phases below:
 ## Phase 4: large tables
 
 - [x] Virtualized rows, on the kit's `VirtualList` as a real `<tbody>` (`paginate: false` and `virtualList()`)
-- [ ] Virtualized columns, on the kit's `VirtualGrid`, for tables with very many columns
+- [x] Virtualized columns, on the kit's `VirtualGrid`, for tables with very many columns (`virtualGrid()`; `row` and `columnHeader` take a `<div>`)
+- [ ] Arrow keys in a table drawn with `VirtualGrid`: `GridNavigation` focuses cells by ref, so it can't reach a cell that isn't drawn yet
 - [x] Server-side mode: `TableQuery`, the part of the state a server needs, and `Page`, its answer, both Schemas; fetched through `effect/ui`'s `Query` in the demo
 - [ ] A worked `HttpApi` endpoint that takes a `TableQuery` and answers from a database
 - [x] Faceting: the values of a column with their counts, and its range, for filter controls

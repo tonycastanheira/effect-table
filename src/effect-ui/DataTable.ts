@@ -19,6 +19,7 @@
  * | `row`          | `<tr>`, one for each row      | a key, `data-selected`, `data-expanded`   |
  * | `groupButton`  | `<button>`, in a group's row  | opens the group, with `aria-expanded`     |
  * | `expandButton` | `<button>`, in a row          | shows its sub-rows, with `aria-expanded`  |
+ * | `virtualGrid`  | none: props for `VirtualGrid` | only the rows and columns on screen exist |
  * | `treeRow`      | `<tr>`, in a treegrid         | `aria-level`, its place among its siblings |
  * | `editButton`   | `<button>`, in a cell         | opens the cell's editor                   |
  * | `editInput`    | `<input>`, in a cell          | Enter keeps the draft, Escape drops it    |
@@ -313,10 +314,10 @@ export interface DataTableParts<Row, Msg> {
       readonly Settled: () => undefined
     }
   }
-  readonly columnHeader: <R = never>(part: {
-    readonly element: ContainerOf<Msg, "th", R>
+  readonly columnHeader: <Tag extends "th" | "div" = "th", R = never>(part: {
+    readonly element: ContainerOf<Msg, Tag, R>
     readonly column: string
-  }) => ContainerOf<Msg, "th", R>
+  }) => ContainerOf<Msg, Tag, R>
   /**
    * The cells of a row of headings above the column headers, for columns
    * with a `group`. Empty when no column has one. Draw `headerGroup` for a
@@ -367,6 +368,26 @@ export interface DataTableParts<Row, Msg> {
     }
   }
   /**
+   * The props for the kit's `VirtualGrid`, for a table with so many columns
+   * that only the ones on screen should exist, as well as only the rows on
+   * screen. Rows are `rowHeight` tall and each column is as wide as
+   * `sizeOf` says, so resizing still works. `VirtualGrid` draws `<div>`s,
+   * which `row` and `columnHeader` accept; give a header cell
+   * `role="columnheader"`. Index `visible` with its `rows` and `columns`
+   * with its `columns`. Needs `paginate: false`.
+   */
+  readonly virtualGrid: (part: { readonly rowHeight: number }) => {
+    readonly props: {
+      readonly rows: {
+        readonly count: number
+        readonly size: number
+        readonly setSize: number
+        readonly firstPosition: number
+      }
+      readonly columns: { readonly count: number; readonly size: number; readonly sizes: ReadonlyArray<number> }
+    }
+  }
+  /**
    * What a column's filter could pick from, counted over the rows that pass
    * the search and every filter but the column's own: `counts`, how many
    * rows hold each value, and `range`, the smallest and largest value of a
@@ -391,10 +412,10 @@ export interface DataTableParts<Row, Msg> {
     readonly element: ContainerOf<Msg, Tag, R>
     readonly column: string
   }) => ContainerOf<Msg, Tag, R>
-  readonly row: <R = never>(part: {
-    readonly element: ContainerOf<Msg, "tr", R>
+  readonly row: <Tag extends "tr" | "div" = "tr", R = never>(part: {
+    readonly element: ContainerOf<Msg, Tag, R>
     readonly row: Row
-  }) => ContainerOf<Msg, "tr", R>
+  }) => ContainerOf<Msg, Tag, R>
   /**
    * The props and the `onEmit` for the kit's `CheckboxGroup`, in place of
    * `selectAll` and `selectRow`. Spread it into the call, then draw a kit
@@ -866,7 +887,8 @@ export const DataTable = <Row, Msg, V>(options: {
       const direction = sortOf(columnOf("columnHeader", column).id)
       return element.forward((node) =>
         node.attrs({
-          scope: "col",
+          // A `<div>` header, in a grid drawn without table elements, has no `scope`.
+          scope: node.tag === "th" ? "col" : undefined,
           "aria-sort": direction === undefined ? undefined : direction === "asc" ? "ascending" : "descending",
           "data-sort": direction,
           "data-pinned": placeOf(column)?.side
@@ -908,6 +930,17 @@ export const DataTable = <Row, Msg, V>(options: {
         firstPosition: 2
       }
     }),
+    virtualGrid: ({ rowHeight }) => {
+      const sizes = drawn.map(sizeOf)
+      return {
+        props: {
+          // The header row is row 1 of the table.
+          rows: { count: model.visible.length, size: rowHeight, setSize: model.visible.length + 1, firstPosition: 2 },
+          // `sizes` decides each width. `size` is what the kit asks for besides.
+          columns: { count: drawn.length, size: sizes[0] ?? 0, sizes }
+        }
+      }
+    },
     facet: (id) => {
       const column = columnOf("facet", id)
       const among = Faceting.rowsFor({ rows, columns, filters: state.filters, search: state.search, column: id })

@@ -53,6 +53,7 @@ Input(h, table.textFilter("customer"))
 | `groupToggle()` | `Toggle`, for grouping by a column |
 | `expander(row)` | `Collapsible`, for a row that opens to show more |
 | `virtualList()` | `VirtualList`, for a table that scrolls instead of turning pages |
+| `virtualGrid()` | `VirtualGrid`, for a table with so many columns that only the ones on screen are drawn |
 | `edit(cell)`, `editNumber(cell)` | `Input` and `NumberField`, for a cell's draft |
 | `editSelect(cell)`, `editToggle(cell)`, `editDate(cell)` | `Select`, `Switch` and `DateField` |
 

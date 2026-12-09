@@ -201,6 +201,7 @@ them into the control's call:
 | `columnOrder()` | `SortableList`, for moving columns |
 | `pinToggle()` | `Toggle`, for pinning a column to an edge |
 | `virtualList()` | `VirtualList`, for a table that scrolls instead of turning pages |
+| `virtualGrid()` | `VirtualGrid`, for a table with so many columns that only the ones on screen are drawn |
 | `expander(row)` | `Collapsible`, for a row that opens to show more |
 | `groupToggle()` | `Toggle`, for grouping by a column |
 

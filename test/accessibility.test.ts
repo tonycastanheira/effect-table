@@ -12,6 +12,7 @@ import { Example as Native } from "../demo/examples/native.ts"
 import { Example as Server, GetInvoices } from "../demo/examples/server.ts"
 import { Example as Tree } from "../demo/examples/tree.ts"
 import { Example as Virtual } from "../demo/examples/virtual.ts"
+import { Example as Wide } from "../demo/examples/wide.ts"
 
 // Every example on the site, rendered as the server would render it and read
 // by axe-core, the checker behind most accessibility tools. It catches a
@@ -20,7 +21,7 @@ import { Example as Virtual } from "../demo/examples/virtual.ts"
 //
 // What it can't see: it reads the first render only, so nothing that opens
 // later, and there is no layout here, so no colour contrast or target size.
-const examples = { Block, Editable, Full, Grouped, Native, Server, Tree, Virtual }
+const examples = { Block, Editable, Full, Grouped, Native, Server, Tree, Virtual, Wide }
 
 // The server example reads its rows through a query, so every render gets the layers for one.
 const layers = Layer.mergeAll(GetInvoices.layer, Query.layer())
@@ -53,7 +54,7 @@ describe("the examples pass an accessibility checker", () => {
     const { html } = await Effect.runPromise(
       HtmlServer.renderToHtml(Example as typeof Native, {}).pipe(Effect.provide(layers)) as Effect.Effect<{ readonly html: string }>
     )
-    expect(html).toContain("<table")
+    expect(html).toMatch(/<table|role="table"/)
     expect(await violations(html)).toEqual([])
   })
 })

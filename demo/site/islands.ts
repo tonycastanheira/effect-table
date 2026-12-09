@@ -5,7 +5,7 @@ import { Schema } from "effect"
 
 export const islandDefinitions = {
   Example: Schema.Struct({
-    name: Schema.Literals(["full", "native", "grouped", "tree", "editable", "virtual", "server", "block"])
+    name: Schema.Literals(["full", "native", "grouped", "tree", "editable", "virtual", "wide", "server", "block"])
   }),
   Features: Schema.Struct({}),
   Path: Schema.Struct({})

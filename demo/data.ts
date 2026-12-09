@@ -10,7 +10,8 @@ export const Invoice = Schema.Struct({
 
 export type Invoice = typeof Invoice.Type
 
-const customers = [
+/** The names the invoices' customers are picked from. */
+export const customerNames = [
   "Ada Lovelace",
   "Grace Hopper",
   "Linus Torvalds",
@@ -30,7 +31,7 @@ const statuses = Invoice.fields.status.literals
 // The same invoices on every load, so the demo can be described in words.
 export const makeInvoices = (count: number): ReadonlyArray<Invoice> => Array.from({ length: count }, (_, index) => ({
   id: `INV-${String(index + 1).padStart(4, "0")}`,
-  customer: customers[(index * 7) % customers.length]!,
+  customer: customerNames[(index * 7) % customerNames.length]!,
   status: statuses[(index * 5 + Math.floor(index / 7)) % statuses.length]!,
   amount: ((index * 7919) % 90000) / 100 + 20,
   // Local midnight, counted in days from 1 January 2026.
