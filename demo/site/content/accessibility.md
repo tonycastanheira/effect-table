@@ -33,4 +33,6 @@ Every control is a native element or a kit component, so Tab reaches it and Spac
 
 Every example on this site was checked in light and dark for names, roles, contrast and target size, and worked through with the keyboard alone.
 
+The test suite also runs [axe-core](https://github.com/dequelabs/axe-core) over each example's first render, so a control that loses its name or an ARIA attribute in the wrong place fails the build. That check has limits: it sees no colour contrast, no target sizes, and nothing that opens after the first render, such as a menu.
+
 Not yet done: a pass with VoiceOver and NVDA, touch, and a right-to-left layout in a browser. The [roadmap](roadmap.html) lists the open items.

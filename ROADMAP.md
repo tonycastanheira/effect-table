@@ -97,7 +97,7 @@ contrast in light and dark, target sizes, ids, landmarks and headings.
 - [x] A wider hit area for the resize handle: 24 pixels in the full example, with a thin line drawn at the edge (WCAG 2.5.8)
 - [x] `aria-level`, `aria-posinset` and `aria-setsize` on the rows of a tree, with `role="treegrid"`: the `treeRow` part, and `tree: true` on `GridNavigation`
 - [ ] A pass with VoiceOver and NVDA: nothing has been heard in a screen reader yet
-- [ ] A test in the suite that runs an accessibility checker over each demo page
+- [x] A test in the suite that runs an accessibility checker over each demo page: axe-core reads every example's first render. It can't judge colour contrast, target size, or anything that opens later
 
 ## Known gaps
 

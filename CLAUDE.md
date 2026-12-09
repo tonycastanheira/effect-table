@@ -65,3 +65,10 @@ All free for open source, each with a badge in the README:
 - **CodeQL** (`.github/workflows/codeql.yml`): GitHub's code scanner, on each push and weekly.
 - **OpenSSF Scorecard** (`.github/workflows/scorecard.yml`): a public score for the repo's security practices. Its workflow must keep to Scorecard's rules: no write permissions at the top, and only its approved actions in the job.
 - **Codecov**: CI runs `bun run test:coverage` and uploads `coverage/lcov.info`, signed in through GitHub's OIDC, so there is no token to store.
+
+## The accessibility test
+
+`test/accessibility.test.ts` renders every example in `demo/examples` on the
+server and runs axe-core over the HTML in jsdom. A new example goes in its
+`examples` list. It reads the first render only and has no layout, so contrast,
+target size and anything that opens later are still checked by hand in a browser.
