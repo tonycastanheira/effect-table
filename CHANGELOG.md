@@ -5,6 +5,7 @@ into its GitHub release, so write the section before tagging.
 
 ## Unreleased
 
+- **Facets from a server.** A `TableQuery.Page` can carry `facets`: per column, the counts of its values and its range. `TableQuery.run` counts the columns named in its new `facets` option, and `DataTable`'s new `facets` option makes `facet()` return the server's numbers.
 - **A grid is one Tab stop.** `GridNavigation`'s `control` part now gives the control `tabindex="-1"`, so Tab moves past the grid and Enter or F2 on the cell reaches the control. A control you pass through it can no longer be reached with Tab.
 
 ## 0.2.1

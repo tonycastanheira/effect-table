@@ -14,6 +14,7 @@
  */
 import { Schema } from "effect"
 import type { Column } from "./Column.ts"
+import * as Faceting from "./Faceting.ts"
 import * as PaginationModule from "./Pagination.ts"
 import * as Table from "./Table.ts"
 import { Filter, initial, Pagination, Sort } from "./TableState.ts"
@@ -42,29 +43,83 @@ export const fromState = (state: TableState): TableQuery => ({
 })
 
 /**
+ * What one column's filter could pick from, counted by the server over all
+ * its rows: how many rows hold each value, and the smallest and largest
+ * value of a number or date column. The same as `Faceting` gives in the
+ * browser.
+ */
+export const Facet = Schema.Struct({
+  counts: Schema.Array(Schema.Struct({ value: Schema.String, count: Schema.Number })),
+  range: Schema.optionalKey(Schema.Struct({ min: Schema.Number, max: Schema.Number }))
+})
+
+export type Facet = typeof Facet.Type
+
+/** The facets of an answer, by column id. */
+export const Facets = Schema.Record(Schema.String, Facet)
+
+export type Facets = typeof Facets.Type
+
+/**
  * The Schema of a server's answer, for rows of the given Schema.
  *
  * - `rows`: the rows of the page asked for, filtered and sorted.
  * - `rowCount`: how many rows match, across all pages.
  * - `total`: how many rows there are before filtering.
+ * - `facets`: for the columns the server chose, what their filters could
+ *   pick from. Left out by a server that counts none.
  */
 export const Page = <Row extends Schema.Top>(row: Row) =>
-  Schema.Struct({ rows: Schema.Array(row), rowCount: Schema.Number, total: Schema.Number })
+  Schema.Struct({
+    rows: Schema.Array(row),
+    rowCount: Schema.Number,
+    total: Schema.Number,
+    facets: Schema.optionalKey(Facets)
+  })
 
 export interface Page<Row> {
   readonly rows: ReadonlyArray<Row>
   readonly rowCount: number
   readonly total: number
+  readonly facets?: Facets
 }
 
-/** Answers a query from an array, with the table's own filtering, sorting and paging. */
+/**
+ * One column's facet, counted over all of `rows`: every filter of the query
+ * applies but the column's own, and the search.
+ */
+const facetOf = <Row>(options: {
+  readonly rows: ReadonlyArray<Row>
+  readonly columns: ReadonlyArray<Column<Row>>
+  readonly query: TableQuery
+  readonly column: Column<Row>
+}): Facet => {
+  const { column, columns, query } = options
+  const rows = Faceting.rowsFor({ rows: options.rows, columns, filters: query.filters, search: query.search, column: column.id })
+  const range = Faceting.range({ rows, column })
+  return { counts: Faceting.counts({ rows, column }), ...(range === undefined ? {} : { range }) }
+}
+
+/**
+ * Answers a query from an array, with the table's own filtering, sorting
+ * and paging. `facets` names the columns to count facets for. A name that
+ * is no column is left out.
+ */
 export const run = <Row>(options: {
   readonly rows: ReadonlyArray<Row>
   readonly columns: ReadonlyArray<Column<Row>>
   readonly query: TableQuery
+  readonly facets?: ReadonlyArray<string>
 }): Page<Row> => {
-  const model = Table.rowModel({ rows: options.rows, columns: options.columns, state: { ...initial, ...options.query } })
-  return { rows: model.visible, rowCount: model.page.rowCount, total: model.total }
+  const { columns, query, rows } = options
+  const model = Table.rowModel({ rows, columns, state: { ...initial, ...query } })
+  const page = { rows: model.visible, rowCount: model.page.rowCount, total: model.total }
+  return options.facets === undefined ? page : {
+    ...page,
+    facets: Object.fromEntries(
+      columns.filter((column) => options.facets?.includes(column.id)).map((column) => [column.id, facetOf({ rows, columns, query, column })])
+    )
+  }
 }
 
 /**

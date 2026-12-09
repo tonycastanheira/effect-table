@@ -106,6 +106,7 @@ import * as Sorting from "../Sorting.ts"
 import * as Table from "../Table.ts"
 import * as Tree from "../Tree.ts"
 import * as Visibility from "../Visibility.ts"
+import type { Facets } from "../TableQuery.ts"
 import type { Filter, SortDirection, TableState } from "../TableState.ts"
 
 // `R` is what the consumer's element requires, which a part passes through.
@@ -392,7 +393,8 @@ export interface DataTableParts<Row, Msg> {
    * the search and every filter but the column's own: `counts`, how many
    * rows hold each value, and `range`, the smallest and largest value of a
    * number or date column. Counted from `rows` when called, so call it only
-   * for the columns that show it.
+   * for the columns that show it. With the `facets` option, the server's
+   * numbers as they came.
    */
   readonly facet: (column: string) => {
     readonly counts: ReadonlyArray<{ readonly value: string; readonly count: number }>
@@ -550,6 +552,9 @@ export interface DataTableParts<Row, Msg> {
  * - `paginate`: `false` gives every matching row as `visible`, for a table
  *   that scrolls instead of turning pages. Draw it with the kit's
  *   `VirtualList` and `virtualList()`, so only the rows on screen exist.
+ * - `facets`: a server's facets, from its `TableQuery.Page`, for a table
+ *   that holds one page. `facet` then gives the server's numbers and counts
+ *   nothing itself. A column the server sent no facet for has no counts.
  * - `onChange`: gets the whole next state. Store it and pass it back as
  *   `state`.
  *
@@ -571,6 +576,7 @@ export const DataTable = <Row, Msg, V>(options: {
     readonly state: TableState
   }) => Table.RowModel<Row>
   readonly paginate?: boolean
+  readonly facets?: Facets
   readonly subRows?: (row: Row) => ReadonlyArray<Row> | undefined
   readonly onEdit?: (edit: CellEdit) => Msg
   readonly onChange: (state: TableState) => Msg
@@ -943,6 +949,11 @@ export const DataTable = <Row, Msg, V>(options: {
     },
     facet: (id) => {
       const column = columnOf("facet", id)
+      // A table that holds one page can't count: the server did, over all its rows.
+      if (options.facets !== undefined) {
+        const facet = options.facets[column.id]
+        return { counts: facet?.counts ?? [], range: facet?.range }
+      }
       const among = Faceting.rowsFor({ rows, columns, filters: state.filters, search: state.search, column: id })
       return { counts: Faceting.counts({ rows: among, column }), range: Faceting.range({ rows: among, column }) }
     },

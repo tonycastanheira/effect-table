@@ -87,3 +87,52 @@ describe("TableQuery.rowModel", () => {
     expect(model.page).toMatchObject({ rowCount: 0, from: 0, to: 0, hasNext: false })
   })
 })
+
+describe("TableQuery.run with facets", () => {
+  const query: TableQuery.TableQuery = {
+    sorting: [],
+    filters: [],
+    search: "",
+    pagination: { pageIndex: 0, pageSize: 2 }
+  }
+
+  test("a page has no facets unless they are asked for", () => {
+    expect(TableQuery.run({ rows: people, columns, query })).not.toHaveProperty("facets")
+  })
+
+  test("facets are counted over every row, not the page", () => {
+    const { facets, rows } = TableQuery.run({ rows: people, columns, query, facets: ["name", "age"] })
+    expect(rows).toHaveLength(2)
+    expect(facets?.age?.range).toEqual({ min: 30, max: 50 })
+    expect(facets?.name?.counts).toHaveLength(5)
+    // A text column has no smallest and largest value.
+    expect(facets?.name).not.toHaveProperty("range")
+  })
+
+  test("a column's own filter doesn't narrow its facet, and narrows the others", () => {
+    const { facets } = TableQuery.run({
+      rows: people,
+      columns,
+      query: { ...query, filters: [{ _tag: "NumberRange", column: "age", min: 40 }] },
+      facets: ["name", "age"]
+    })
+    expect(facets?.age?.range).toEqual({ min: 30, max: 50 })
+    expect(facets?.name?.counts.map((entry) => entry.value).sort()).toEqual(["Alan", "Linus", "Margaret"])
+  })
+
+  test("the search narrows every facet", () => {
+    const { facets } = TableQuery.run({ rows: people, columns, query: { ...query, search: "grace" }, facets: ["age"] })
+    expect(facets?.age?.range).toEqual({ min: 35, max: 35 })
+  })
+
+  test("a name that is no column is left out", () => {
+    expect(TableQuery.run({ rows: people, columns, query, facets: ["age", "height"] }).facets).toHaveProperty("age")
+    expect(TableQuery.run({ rows: people, columns, query, facets: ["age", "height"] }).facets).not.toHaveProperty("height")
+  })
+
+  test("a page with facets survives a trip through JSON", () => {
+    const Page = TableQuery.Page(Person)
+    const page = TableQuery.run({ rows: people, columns, query, facets: ["name", "age"] })
+    expect(Schema.decodeUnknownSync(Page)(JSON.parse(JSON.stringify(Schema.encodeSync(Page)(page))))).toEqual(page)
+  })
+})

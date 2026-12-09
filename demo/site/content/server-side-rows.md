@@ -62,3 +62,31 @@ DataTable({
   view
 })
 ```
+
+## Facets from the server
+
+A facet is what a filter can offer: each status with how many invoices have it, or the smallest and largest amount. One page can't know that, so the server counts it over all its rows and sends it with the page, as `facets`.
+
+`TableQuery.run` counts the columns you name. A real server fills the same field from its database.
+
+```ts
+TableQuery.run({ rows: invoices, columns, query, facets: ["status", "amount"] })
+```
+
+Pass them to `DataTable`. `table.facet("status")` then gives the server's numbers, and the view that draws them is the same as for a table that holds every row.
+
+```ts
+DataTable({
+  rows: page?.rows ?? [],
+  columns,
+  state: model.table,
+  rowModel: TableQuery.rowModel<Invoice>(page),
+  ...(page?.facets === undefined ? {} : { facets: page.facets }),
+  onChange,
+  view
+})
+```
+
+A column's own filter doesn't narrow its own facet. Tick "Paid" in the example: the table shows only paid invoices, and the other statuses keep their counts, so you can see what ticking them would add.
+
+A column the server sent no facet for has no counts, so nothing is guessed from the ten rows on the page.

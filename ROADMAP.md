@@ -64,7 +64,7 @@ The first version, before the phases below:
 - [x] Server-side mode: `TableQuery`, the part of the state a server needs, and `Page`, its answer, both Schemas; fetched through `effect/ui`'s `Query` in the demo
 - [ ] A worked `HttpApi` endpoint that takes a `TableQuery` and answers from a database
 - [x] Faceting: the values of a column with their counts, and its range, for filter controls
-- [ ] Facets from a server, as part of a `Page`
+- [x] Facets from a server, as part of a `Page`: `TableQuery.run`'s `facets`, and `DataTable`'s `facets` option
 
 ## Phase 5: hierarchy
 

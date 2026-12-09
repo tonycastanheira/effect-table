@@ -962,6 +962,16 @@ describe("facets", () => {
     DataTable({ rows, columns: Column.fromStruct(Invoice), state: { ...TableState.initial, ...state }, onChange: (next) => next, view })
   const total = (counts: ReadonlyArray<{ count: number }>) => counts.reduce((sum, entry) => sum + entry.count, 0)
 
+  test("with a server's facets, facet gives them as they came and counts nothing", () => {
+    const facets = { customer: { counts: [{ value: "Somebody else", count: 480 }] }, amount: { counts: [], range: { min: 1, max: 9000 } } }
+    const served = <A>(view: (table: any) => A): A =>
+      DataTable({ rows, columns: Column.fromStruct(Invoice), state: TableState.initial, facets, onChange: (next) => next, view })
+    expect(served((table) => table.facet("customer"))).toEqual({ counts: [{ value: "Somebody else", count: 480 }], range: undefined })
+    expect(served((table) => table.facet("amount").range)).toEqual({ min: 1, max: 9000 })
+    // No facet came for this column, so there is nothing to offer, whatever the rows hold.
+    expect(served((table) => table.facet("id"))).toEqual({ counts: [], range: undefined })
+  })
+
   test("a column's counts cover every row, whatever the page", () => {
     const facet = bind({ pagination: { pageIndex: 0, pageSize: 2 } }, (table) => table.facet("customer"))
     expect(total(facet.counts)).toBe(rows.length)
