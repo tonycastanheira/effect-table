@@ -25,7 +25,17 @@ The first version, before the phases below:
 - Row selection, with a mixed state for the header checkbox
 - One row model that filters, sorts and pages
 - A headless `DataTable` for Effect UI
-- A demo page
+- A demo page, which grew into the docs site in Phase 2
+
+## Next
+
+In this order:
+
+1. A pass with VoiceOver and NVDA (see Accessibility)
+2. Phase 7: a starter, a place for feedback, and the effectcn offer
+3. A worked `HttpApi` endpoint (Phase 4)
+4. The two cell-editor gaps: a click outside, and a guide for focus
+5. Sub-row search, pages for a grouped table and nested headings, once someone needs them
 
 ## Phase 1: finish what exists
 
@@ -42,9 +52,7 @@ The first version, before the phases below:
 - [x] Ready to publish: a build to `dist`, a manifest that ships only that, and a CI workflow
 - [x] GitHub repository, with `repository` and `homepage` in `package.json`
 - [x] First npm release: `effect-table` 0.1.0
-- [x] 0.2.0: Page Up and Page Down, Enter into a cell's control, and virtualized columns
-- [x] 0.2.1: arrow keys in a table drawn with `VirtualGrid`, released by the workflow
-- [x] 0.3.0: facets from a server, and a grid that is one Tab stop
+- [x] Releases from a `v*` tag: a workflow publishes to npm with trusted publishing and provenance, and makes the GitHub release from `CHANGELOG.md`. What each version holds is in the changelog
 - [x] A demo website in Effect's visual style, marked as a community project: built with effectcn's components, `bun run site:build`
 - [x] A homepage and docs laid out like effect.website: docs pages are Markdown, compiled by Effect UI's `Markdown` plugin, with the live examples placed in them
 - [x] Put the demo website online: GitHub Pages, deployed on each push to `main`
@@ -85,14 +93,22 @@ The first version, before the phases below:
 - [x] Editable cells checked by the row's Schema: `Editing`, `editButton`, `editInput` and `edit`, with the kit's `Input` and `Field`
 - [x] A number editor on the kit's `NumberField`: `editNumber`
 - [x] Editors for choice, yes/no and date columns, on the kit's `Select`, `Switch` and `DateField`: `editSelect`, `editToggle` and `editDate`
-- [x] Starting an edit from the focused cell with Enter or F2: `GridNavigation` emits `Activated`, and `startEdit` is the message that opens the editor. Escape on a control goes back to its cell
+- [x] Starting an edit from the focused cell with Enter or F2: `GridNavigation` emits `Activated`, and `startEdit` is the message that opens the editor
 - [x] A `DataTable` block in effectcn's style: `registry/ui/data-table.ts`, with its registry item built by `bun run registry:build`
-- [ ] Offer the block to the effectcn registry, once effect-table is on npm
+
+## Phase 7: first users
+
+- [ ] A starter people can open and run, such as a StackBlitz project
+- [ ] A place for feedback: GitHub Discussions, and a list of what people ask for
+- [ ] Offer the block to the effectcn registry
+- [ ] A post in Effect's Discord
 
 ## Accessibility
 
 Checked on every demo page on 9 December 2026: names, table semantics,
 contrast in light and dark, target sizes, ids, landmarks and headings.
+The 121-column example, the server example's filters and the grid as one Tab
+stop came later: axe and the browser checked them, but not this full pass.
 
 - [x] Every table has a name, and every header cell a scope
 - [x] Controls keep 3:1 contrast and show without hover
@@ -111,6 +127,9 @@ contrast in light and dark, target sizes, ids, landmarks and headings.
 - A click outside an open cell editor leaves it open
 - Moving focus into and out of a cell editor is the page's job; the README doesn't show how yet
 - Selection parts work on the top rows of a tree only, and a grouped table has no selection
+- In a table drawn with `VirtualGrid`, Tab reaches only the columns that are drawn
+- Escape doesn't take focus from the kit's `Select` back to its cell: Effect UI gives the key to the innermost handler only
+- Focus tries 8 frames for a cell that isn't drawn yet; that number is a guess, not measured
 
 ## Not planned
 
