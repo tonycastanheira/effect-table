@@ -7,6 +7,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tonycastanheira/effect-table/badge)](https://scorecard.dev/viewer/?uri=github.com/tonycastanheira/effect-table)
 [![Package size](https://img.shields.io/npm/unpacked-size/effect-table)](https://www.npmjs.com/package/effect-table)
 [![Licence: MIT](https://img.shields.io/npm/l/effect-table)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tonycast)
 
 A headless data table for [Effect](https://effect.website). It holds the
 table's state and works out which rows to show. You write the markup.
@@ -283,6 +284,15 @@ file in `demo/site/content`, compiled by Effect UI's own Markdown plugin, and th
 live tables in `demo/examples` are placed in them. It is styled with
 [effectcn](https://www.effectcn.com)'s components, which live in `demo/ui`. The
 library itself has no styles and doesn't depend on them.
+
+## Support
+
+effect-table is built in spare evenings, one feature at a time. If it saved you
+an afternoon, or you'd just like to see it reach 1.0 sooner, you can
+[☕ buy me a coffee](https://buymeacoffee.com/tonycast). Every cup turns into
+more code, and is hugely appreciated.
+
+<a href="https://buymeacoffee.com/tonycast"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=tonycast&button_colour=FFDD00&font_colour=000000&font_family=Inter&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="44"></a>
 
 ## Licence
 
