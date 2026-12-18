@@ -6,6 +6,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tonycastanheira/effect-table/badge)](https://scorecard.dev/viewer/?uri=github.com/tonycastanheira/effect-table)
 [![Package size](https://img.shields.io/npm/unpacked-size/effect-table)](https://www.npmjs.com/package/effect-table)
 [![Licence: MIT](https://img.shields.io/npm/l/effect-table)](LICENSE)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tonycast)
 
 A headless data table for [Effect](https://effect.website). It holds the
 table's state and works out which rows to show. You write the markup.
