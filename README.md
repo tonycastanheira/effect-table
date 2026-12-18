@@ -2,12 +2,10 @@
 
 [![npm version](https://img.shields.io/npm/v/effect-table)](https://www.npmjs.com/package/effect-table)
 [![CI](https://github.com/tonycastanheira/effect-table/actions/workflows/ci.yml/badge.svg)](https://github.com/tonycastanheira/effect-table/actions/workflows/ci.yml)
-[![Test coverage](https://codecov.io/gh/tonycastanheira/effect-table/graph/badge.svg)](https://codecov.io/gh/tonycastanheira/effect-table)
 [![CodeQL](https://github.com/tonycastanheira/effect-table/actions/workflows/codeql.yml/badge.svg)](https://github.com/tonycastanheira/effect-table/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/tonycastanheira/effect-table/badge)](https://scorecard.dev/viewer/?uri=github.com/tonycastanheira/effect-table)
 [![Package size](https://img.shields.io/npm/unpacked-size/effect-table)](https://www.npmjs.com/package/effect-table)
 [![Licence: MIT](https://img.shields.io/npm/l/effect-table)](LICENSE)
-[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-%E2%98%95-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/tonycast)
 
 A headless data table for [Effect](https://effect.website). It holds the
 table's state and works out which rows to show. You write the markup.
@@ -15,6 +13,11 @@ table's state and works out which rows to show. You write the markup.
 It aims to be for Effect what TanStack Table is for React, built on what
 Effect already has: columns come from a `Schema`, the state is a `Schema`,
 and the controls are the ones in Effect UI's kit.
+
+<a href="https://buymeacoffee.com/tonycast"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=%E2%98%95&slug=tonycast&button_colour=FFDD00&font_colour=000000&font_family=Inter&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" height="44"></a>
+
+**effect-table is free, open source and built in spare evenings.** If it saves
+you time, [a coffee](https://buymeacoffee.com/tonycast) keeps it going. ☕
 
 **[Docs and live examples](https://tonycastanheira.github.io/effect-table/)**
 
