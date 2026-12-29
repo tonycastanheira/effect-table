@@ -266,6 +266,15 @@ DataTable(h, {
 `https://tonycastanheira.github.io/effect-table/r/data-table.json`. The shadcn CLI can add the block to an effectcn
 project from that address.
 
+## Styled components and themes
+
+Need styled components, themes as Schemas, charts or agent UI blocks for
+Effect UI? See
+[effect-ui-components](https://github.com/tonycastanheira/effect-ui-components)
+([docs](https://tonycastanheira.github.io/effect-ui-components/) ·
+[npm](https://www.npmjs.com/package/effect-ui-components)): over 160
+accessible components installed as source via the shadcn CLI.
+
 ## Roadmap
 
 [ROADMAP.md](ROADMAP.md) lists what is done and what is planned, compared with
